@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="badge-title">
+  <title id="badge-title">WainwrightsHandyStudios</title>
+  <circle cx="32" cy="32" r="30.6" fill="#F7F3E8"/>
+  <circle cx="32" cy="32" r="30.2" fill="none" stroke="#EE6424" stroke-width="2.4"/>
+  <circle cx="32" cy="32" r="27.9" fill="none" stroke="#00132B" stroke-width=".45" opacity=".16"/>
+  <path d="M7.17 20.42 A27.4 27.4 0 0 1 56.83 20.42 L49.4 23.89 A19.2 19.2 0 0 0 14.6 23.89 Z" fill="#00132B"/>
+  <g font-family="Archivo, Inter, Arial, sans-serif" font-size="4.6" font-weight="800" fill="#F7F3E8" text-anchor="middle">
+    <text transform="translate(14.81 18.59) rotate(-52.04)">W</text>
+    <text transform="translate(18.04 15.26) rotate(-39.82)">A</text>
+    <text transform="translate(20.55 13.45) rotate(-31.67)">I</text>
+    <text transform="translate(23.30 12.01) rotate(-23.52)">N</text>
+    <text transform="translate(27.73 10.62) rotate(-11.30)">W</text>
+    <text transform="translate(32.25 10.20) rotate(0.66)">R</text>
+    <text transform="translate(35.24 10.44) rotate(8.54)">I</text>
+    <text transform="translate(38.36 11.15) rotate(16.95)">G</text>
+    <text transform="translate(42.36 12.82) rotate(28.39)">H</text>
+    <text transform="translate(45.65 15.00) rotate(38.77)">T</text>
+    <text transform="translate(47.65 16.82) rotate(45.86)">&apos;</text>
+    <text transform="translate(49.49 18.99) rotate(53.35)">S</text>
+  </g>
+  <g fill="none" stroke="#00132B" stroke-width="5" stroke-linecap="butt" stroke-linejoin="bevel">
+    <path d="M20 27 L26.5 45.8 L32 28.8 L37.5 45.8 L44 27"/>
+  </g>
+  <g fill="#00132B">
+    <rect x="17.0" y="25.0" width="6.0" height="2.2" rx=".35"/>
+    <rect x="29.3" y="26.7" width="5.4" height="2.0" rx=".3"/>
+    <rect x="41.0" y="25.0" width="6.0" height="2.2" rx=".35"/>
+  </g>
+  <text x="32" y="55" font-family="Archivo, Inter, Arial, sans-serif" font-size="3.3" font-weight="800" letter-spacing=".45" fill="#00132B" opacity=".82" text-anchor="middle">HANDY STUDIOS</text>
+</svg>

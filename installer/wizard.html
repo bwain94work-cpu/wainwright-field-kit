@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>HandyKit Setup · WainwrightsHandyStudios</title>
+<link rel="icon" href="/static/assets/img/badge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/wizard.css">
+<script>window.__FK_SETUP_TOKEN__ = "__FK_SETUP_TOKEN_VALUE__";</script>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<header class="mast">
+  <div class="wrap mast__inner">
+    <div class="brand">
+      <img class="brand__badge" src="/static/assets/img/badge.svg" alt="" width="42" height="42">
+      <span class="brand__copy">
+        <span class="brand__word">WainwrightsHandyStudios</span>
+        <span class="brand__sub">Field Kit Setup</span>
+      </span>
+    </div>
+    <div class="mast__meta">
+      <span class="chip chip--offline">One online key check</span>
+      <span class="chip" id="setup-version">Setup 1.4.0</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">HandyKit · Field Kit Setup</p>
+    <h1>A clean install.<br><span class="accent">Nothing erased.</span></h1>
+    <p class="lede">Copy the full HandyKit toolkit to a flash drive or a folder. The wizard checks every file, never formats a drive, and never replaces an existing HandyKit folder. Your licence key is checked online once, then the app works offline.</p>
+  </section>
+
+  <div class="wizard">
+    <aside class="rail" aria-label="Setup steps">
+      <p class="rail__head">The setup</p>
+      <ol class="steps">
+        <li class="step is-active" data-step-link="1"><span class="step__n">01</span><span><strong>Welcome</strong><small>What goes where</small></span></li>
+        <li class="step" data-step-link="2"><span class="step__n">02</span><span><strong>Target</strong><small>Choose the drive</small></span></li>
+        <li class="step" data-step-link="3"><span class="step__n">03</span><span><strong>Options</strong><small>App and rescue image</small></span></li>
+        <li class="step" data-step-link="4"><span class="step__n">04</span><span><strong>Copy</strong><small>Progress and checks</small></span></li>
+        <li class="step" data-step-link="5"><span class="step__n">05</span><span><strong>Done</strong><small>Start the app</small></span></li>
+      </ol>
+      <div class="rail__note">
+        <span class="rail__dot" aria-hidden="true"></span>
+        <p>The files copy offline. The key is checked online once, then the app works offline.</p>
+      </div>
+    </aside>
+
+    <div class="panel">
+      <div class="global-error hidden" id="global-error" role="alert"></div>
+
+      <section class="pane is-active" data-step="1" aria-labelledby="step1-title">
+        <p class="kicker">01 · Welcome</p>
+        <h2 id="step1-title">The kit, <span class="accent">ready to go.</span></h2>
+        <p class="pane__lede">This installer carries HandyKit itself. It can also carry Hiren's BootCD PE when the package was built with the rescue image. The copy is checked against a SHA-256 manifest.</p>
+        <ul class="checks">
+          <li><strong>Organize</strong> files with search keys, filters and a safe preview.</li>
+          <li><strong>Clean duplicates</strong> with quarantine and undo.</li>
+          <li><strong>Archive</strong> ZIP and TAR trees without breaking folders.</li>
+          <li><strong>Rescue</strong> with Hiren's BootCD when the image is included.</li>
+        </ul>
+        <div class="facts">
+          <div><span class="facts__label">Setup</span><span class="facts__value" id="welcome-setup">1.4.0</span></div>
+          <div><span class="facts__label">App payload</span><span class="facts__value" id="welcome-app">checking…</span></div>
+          <div><span class="facts__label">Payload size</span><span class="facts__value" id="welcome-size">checking…</span></div>
+          <div><span class="facts__label">Rescue image</span><span class="facts__value" id="welcome-iso">checking…</span></div>
+        </div>
+
+        <div class="detect" id="detect">
+          <div class="detect__head">
+            <div><strong>This computer</strong><span class="hint">Detected automatically before anything is copied.</span></div>
+            <span class="chip" id="sys-os">Checking…</span>
+          </div>
+          <div class="detect__grid">
+            <div><span class="facts__label">Processor</span><span class="facts__value" id="sys-cpu">—</span></div>
+            <div><span class="facts__label">Memory</span><span class="facts__value" id="sys-mem">—</span></div>
+            <div><span class="facts__label">Python</span><span class="facts__value" id="sys-python">—</span></div>
+            <div><span class="facts__label">Free space here</span><span class="facts__value" id="sys-free">—</span></div>
+          </div>
+          <ol class="detect__guide" id="sys-guide"></ol>
+          <p class="hint">Run setup on the computer that will use HandyKit. The guide above is written for this operating system.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn--brand" type="button" id="start-btn">Choose a target <span aria-hidden="true">→</span></button>
+          <span class="hint">Nothing is written until you confirm.</span>
+        </div>
+      </section>
+
+      <section class="pane" data-step="2" aria-labelledby="step2-title">
+        <p class="kicker">02 · Target</p>
+        <h2 id="step2-title">Where does it <span class="accent">live?</span></h2>
+        <p class="pane__lede">Pick a mounted drive, or type a folder path. The app is installed in a new <code>HandyKit</code> folder. If one already exists, the wizard uses a new versioned folder beside it.</p>
+
+        <div class="targets" id="targets" aria-live="polite"></div>
+
+        <div class="custom-row">
+          <label class="field field--grow">
+            <span>Or type a target folder</span>
+            <input class="input" id="custom-target" placeholder="/media/you/FLASHDRIVE" autocomplete="off" spellcheck="false">
+          </label>
+          <button class="btn btn--ghost" type="button" id="check-target">Check target</button>
+        </div>
+
+        <div class="inspect hidden" id="inspect" aria-live="polite"></div>
+
+        <div class="actions actions--split">
+          <button class="btn btn--ghost" type="button" data-back="1">Back</button>
+          <button class="btn btn--brand" type="button" id="target-next" disabled>Continue <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="pane" data-step="3" aria-labelledby="step3-title">
+        <p class="kicker">03 · Options</p>
+        <h2 id="step3-title">What travels <span class="accent">with you?</span></h2>
+        <p class="pane__lede">The app is always included. If this package carries Hiren's BootCD PE, you can copy the rescue image too. The only network use is the licence check.</p>
+
+        <div class="options">
+          <label class="option">
+            <input type="checkbox" checked disabled>
+            <span class="option__body"><strong>HandyKit application</strong><small>Python 3.9+ · local-only · about 20 MB with the bundled Ventoy tool</small></span>
+            <span class="option__tag">Required</span>
+          </label>
+          <label class="option hidden" id="iso-option">
+            <input type="checkbox" id="include-iso">
+            <span class="option__body"><strong>Hiren's BootCD PE rescue image</strong><small id="iso-size-note">Included in this setup package · adds the verified ISO</small></span>
+            <span class="option__tag option__tag--gold">Optional</span>
+          </label>
+        </div>
+
+        <div class="licence-key">
+          <label class="field">
+            <span>HandyKit licence key</span>
+            <input class="input" id="license-key" type="text" placeholder="HK-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="32">
+          </label>
+          <p class="hint" id="license-hint">One key, one computer · $19.99. The key is checked online during the install, then the app works offline. Need a key? wainwrightshandyman@gmail.com.</p>
+        </div>
+
+        <div class="install-preview" id="install-preview"></div>
+
+        <div class="safety">
+          <strong>This is a copy, not a format.</strong>
+          <p>Only the new install folder is written. Other files on the target stay exactly where they are. The copy is staged under a temporary name, checked, then renamed into place.</p>
+        </div>
+
+        <div class="actions actions--split">
+          <button class="btn btn--ghost" type="button" data-back="2">Back</button>
+          <button class="btn btn--brand" type="button" id="install-btn">Install HandyKit <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="pane" data-step="4" aria-labelledby="step4-title">
+        <p class="kicker">04 · Copy</p>
+        <h2 id="step4-title">Writing the <span class="accent">new copy.</span></h2>
+        <p class="pane__lede">Keep this tab open. Every copied file is hashed and compared with the manifest. If a check fails, the staging folder is removed and nothing is left half-installed.</p>
+        <div class="progress">
+          <div class="progress__top"><span id="progress-message">Starting…</span><strong id="progress-pct">0%</strong></div>
+          <div class="progress__bar"><span id="progress-fill"></span></div>
+          <div class="progress__meta"><span id="progress-files">Waiting for the first file</span><span id="progress-bytes"></span></div>
+        </div>
+        <div class="log" id="progress-log" aria-live="polite"></div>
+        <div class="actions actions--split">
+          <button class="btn btn--ghost" type="button" id="retry-install" hidden>Back to options</button>
+          <span class="hint">The target can be removed only after the Done step.</span>
+        </div>
+      </section>
+
+      <section class="pane" data-step="5" aria-labelledby="step5-title">
+        <div class="done-mark" aria-hidden="true">✓</div>
+        <p class="kicker">05 · Done</p>
+        <h2 id="step5-title">The kit is <span class="accent">on the drive.</span></h2>
+        <p class="pane__lede">The install was verified file by file. This is the exact folder the app will use.</p>
+        <div class="result-path" id="done-path"></div>
+        <div class="result-grid">
+          <div><span class="facts__label">Files</span><span class="facts__value" id="done-files">—</span></div>
+          <div><span class="facts__label">Copied</span><span class="facts__value" id="done-bytes">—</span></div>
+          <div><span class="facts__label">Rescue image</span><span class="facts__value" id="done-iso">—</span></div>
+          <div><span class="facts__label">Licence</span><span class="facts__value" id="done-license">—</span></div>
+          <div><span class="facts__label">Time</span><span class="facts__value" id="done-time">—</span></div>
+        </div>
+        <div class="runbox">
+          <p class="runbox__label">Start HandyKit</p>
+          <code id="done-command">python3 handykit.py</code>
+          <button class="btn btn--mini btn--ghost" type="button" id="copy-command">Copy</button>
+        </div>
+        <p class="fine">The app creates its own <code>.handykit</code> data folder on first run. Python 3.9 or newer is needed. The setup did not change any other file.</p>
+        <div class="actions actions--split">
+          <button class="btn btn--ghost" type="button" id="install-another">Install another copy</button>
+          <a class="btn btn--brand" href="/" id="done-start">Open the app folder <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="fine hidden" id="done-hint"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <span>WainwrightsHandyStudios · Field Kit Setup</span>
+    <span>Local files · one online key check · no formatting</span>
+  </div>
+</footer>
+
+<script src="/static/wizard.js"></script>
+</body>
+</html>
