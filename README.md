@@ -30,7 +30,7 @@ On Windows, run `certutil -hashfile HandyKit-Setup-1.4.0.zip SHA256`. Compare th
 - Linux: `sh START-LINUX.sh`
 - Any system with Python 3.9+: `python3 handykit_setup.py`
 
-Each launcher checks for Python first and opens the python.org download page if it is missing. Windows tries `py -3`, then `python`; macOS and Linux use `python3`.
+Each launcher checks for Python first. Windows and macOS open the python.org download page when it is missing; Linux prints the package-manager steps and exits. Windows tries `py -3`, then `python`; macOS and Linux use `python3`.
 
 The wizard opens on `127.0.0.1` in the browser. It uses the internet once, for the licence check.
 
