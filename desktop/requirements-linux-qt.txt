@@ -1,0 +1,3 @@
+# Optional Linux fallback when WebKitGTK 2.52 renders a blank window.
+# Install this beside requirements.txt, then run with --gui qt.
+PySide6>=6.8,<7

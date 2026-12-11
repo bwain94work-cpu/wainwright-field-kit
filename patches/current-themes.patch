@@ -1,0 +1,325 @@
+Field Kit 1.5.0 — current theme parity patch
+Apply from the app root: patch -p1 < patches/current-themes.patch
+Adds vertical rain, density, speed and Tokyo thunder to the app.
+
+--- a/handykit/web/theme.js
++++ b/handykit/web/theme.js
+@@ -82,6 +82,9 @@
+     reading: 'whs-reading',
+     motion: 'whs-motion',
+     corners: 'whs-corners',
++    rain: 'whs-rain',
++    rainSpeed: 'whs-rain-speed',
++    thunder: 'whs-thunder',
+   };
+ 
+   const read = (key, allowed, fallback) => {
+@@ -115,6 +118,9 @@
+   const reading = () => read(KEYS.reading, ['base', 'large'], 'base');
+   const motion = () => read(KEYS.motion, ['system', 'calm'], 'system');
+   const corners = () => read(KEYS.corners, ['soft', 'glass', 'crisp', 'round'], DEFAULT_CORNERS);
++  const rain = () => read(KEYS.rain, ['light', 'steady', 'heavy'], 'steady');
++  const rainSpeed = () => read(KEYS.rainSpeed, ['slow', 'steady', 'fast'], 'steady');
++  const thunder = () => read(KEYS.thunder, ['off', 'on'], 'on');
+ 
+   const resolve = (choice) => (choice === 'system' ? (media.matches ? 'dark' : 'light') : choice);
+   const activeSkin = () => root.dataset.skin || '';
+@@ -150,6 +156,15 @@
+     for (const button of document.querySelectorAll('[data-corners-set]')) {
+       button.setAttribute('aria-pressed', String(button.dataset.cornersSet === corners()));
+     }
++    for (const button of document.querySelectorAll('[data-rain-set]')) {
++      button.setAttribute('aria-pressed', String(button.dataset.rainSet === rain()));
++    }
++    for (const button of document.querySelectorAll('[data-rain-speed-set]')) {
++      button.setAttribute('aria-pressed', String(button.dataset.rainSpeedSet === rainSpeed()));
++    }
++    for (const button of document.querySelectorAll('[data-thunder-set]')) {
++      button.setAttribute('aria-pressed', String(button.dataset.thunderSet === thunder()));
++    }
+ 
+     const colorways = VARIANTS[variantKey()] || [];
+     for (const button of document.querySelectorAll('[data-variant-set]')) {
+@@ -206,6 +221,24 @@
+     sync();
+   };
+ 
++  const setRain = (value, persist) => {
++    root.dataset.rain = ['light', 'steady', 'heavy'].includes(value) ? value : 'steady';
++    if (persist) write(KEYS.rain, root.dataset.rain);
++    sync();
++  };
++
++  const setRainSpeed = (value, persist) => {
++    root.dataset.rainSpeed = ['slow', 'steady', 'fast'].includes(value) ? value : 'steady';
++    if (persist) write(KEYS.rainSpeed, root.dataset.rainSpeed);
++    sync();
++  };
++
++  const setThunder = (value, persist) => {
++    root.dataset.thunder = value === 'off' ? 'off' : 'on';
++    if (persist) write(KEYS.thunder, root.dataset.thunder);
++    sync();
++  };
++
+   const setVariant = (value, persist) => {
+     root.dataset.variant = ['2', '3'].includes(value) ? value : '1';
+     if (persist) write(KEYS.variant, root.dataset.variant);
+@@ -225,6 +258,9 @@
+   root.dataset.reading = reading();
+   root.dataset.motion = motion();
+   root.dataset.corners = corners();
++  root.dataset.rain = rain();
++  root.dataset.rainSpeed = rainSpeed();
++  root.dataset.thunder = thunder();
+ 
+   const reset = () => {
+     for (const key of Object.values(KEYS)) forget(key);
+@@ -233,6 +269,9 @@
+     setReading('base', false);
+     setMotion('system', false);
+     setCorners(DEFAULT_CORNERS, false);
++    setRain('steady', false);
++    setRainSpeed('steady', false);
++    setThunder('on', false);
+     setVariant('1', false);
+     sync();
+   };
+@@ -287,6 +326,27 @@
+       return;
+     }
+ 
++    const rainButton = event.target.closest('[data-rain-set]');
++    if (rainButton) {
++      event.preventDefault();
++      setRain(rainButton.dataset.rainSet, true);
++      return;
++    }
++
++    const rainSpeedButton = event.target.closest('[data-rain-speed-set]');
++    if (rainSpeedButton) {
++      event.preventDefault();
++      setRainSpeed(rainSpeedButton.dataset.rainSpeedSet, true);
++      return;
++    }
++
++    const thunderButton = event.target.closest('[data-thunder-set]');
++    if (thunderButton) {
++      event.preventDefault();
++      setThunder(thunderButton.dataset.thunderSet, true);
++      return;
++    }
++
+     const variantButton = event.target.closest('[data-variant-set]');
+     if (variantButton) {
+       event.preventDefault();
+--- a/handykit/web/ambient-scenes.js
++++ b/handykit/web/ambient-scenes.js
+@@ -12,6 +12,13 @@
+   canvas.width = canvas.height = 1;
+   host.append(canvas);
+ 
++  /* Edge lightning for Tokyo. It is a fixed overlay, so the flash follows the
++     browser window and never scrolls with the page. */
++  const flash = document.createElement('div');
++  flash.className = 'thunderflash';
++  flash.setAttribute('aria-hidden', 'true');
++  document.body.append(flash);
++
+   const TAU = Math.PI * 2;
+   const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+   const wrap = (x, span) => ((x % span) + span) % span;
+@@ -67,34 +74,47 @@
+     g.restore();
+   }
+ 
++  /* Rain density and speed are read from <html>. The drops fall straight down:
++     there is no slant and no hatch behind them. */
++  const RAIN_COUNT = { light: 0.55, steady: 1, heavy: 1.65 };
++  const RAIN_PACE = { slow: 0.65, steady: 1, fast: 1.5 };
++
+   function tokyo(w, h) {
+     const rnd = random(53);
++    const count = RAIN_COUNT[root.dataset.rain] || 1;
++    const pace = RAIN_PACE[root.dataset.rainSpeed] || 1;
+     const layers = [0, 1].map((near) => ({
+       width: near ? 1.35 : 0.75,
+       colors: near ? ['126,220,254', '255,131,201'] : ['117,160,227', '183,169,255'],
+-      drops: list(density(w, h, near ? 14000 : 6400, near ? 14 : 34, near ? 72 : 164), () => ({
+-        x: rnd() * (w + 100), y: rnd() * (h + 100),
+-        speed: (near ? 260 : 120) + rnd() * (near ? 95 : 75),
+-        length: (near ? 23 : 11) + rnd() * (near ? 25 : 13),
+-        color: rnd() < (near ? 0.24 : 0.18) ? 1 : 0,
+-      })),
++      drops: list(
++        clamp(
++          Math.round(density(w, h, near ? 14000 : 6400, near ? 14 : 34, near ? 72 : 164) * count),
++          near ? 8 : 18,
++          near ? 140 : 260,
++        ),
++        () => ({
++          x: rnd() * (w + 20), y: rnd() * (h + 80),
++          speed: ((near ? 260 : 120) + rnd() * (near ? 95 : 75)) * pace,
++          length: (near ? 23 : 11) + rnd() * (near ? 25 : 13),
++          color: rnd() < (near ? 0.24 : 0.18) ? 1 : 0,
++        }),
++      ),
+       opacity: near ? 0.35 : 0.24,
+     }));
+     return (t) => {
+-      const slant = 0.29 + 0.025 * Math.sin(t * 0.8);
+       for (const { width, colors, drops, opacity } of layers) {
+         for (let i = 0; i < colors.length; i++) {
+-          const light = g.createLinearGradient(0, 0, w, h * 0.16);
++          const light = g.createLinearGradient(0, 0, 0, h);
+           light.addColorStop(0, ink(colors[i], opacity * 0.38));
+           light.addColorStop(0.58, ink(colors[i], opacity * 0.75));
+           light.addColorStop(1, ink(colors[i], opacity));
+           g.beginPath();
+           for (const drop of drops) {
+             if (drop.color !== i) continue;
+-            const y = wrap(drop.y + t * drop.speed, h + 100) - 55;
+-            const x = wrap(drop.x - (y + 55) * slant, w + 100) - 50;
++            const y = wrap(drop.y + t * drop.speed, h + 80) - 60;
++            const x = wrap(drop.x, w + 20) - 10;
+             g.moveTo(x, y);
+-            g.lineTo(x + drop.length * slant, y - drop.length);
++            g.lineTo(x, y - drop.length);
+           }
+           g.lineWidth = width;
+           g.strokeStyle = light;
+@@ -387,6 +407,18 @@
+   let time = 0;
+   let last = null;
+   let frame = null;
++  let rainBuild = '';
++  let nextBolt = 0;
++
++  function thunder(now) {
++    if (active !== 'tokyo' || root.dataset.thunder !== 'on' || still() || document.hidden) return;
++    if (!nextBolt) nextBolt = now + 3800 + Math.random() * 5200;
++    if (now < nextBolt) return;
++    nextBolt = now + 14000 + Math.random() * 17000;
++    flash.classList.remove('is-on');
++    void flash.offsetWidth;
++    flash.classList.add('is-on');
++  }
+ 
+   function paint() {
+     g.clearRect(0, 0, width, height);
+@@ -402,6 +434,7 @@
+       time += Math.min(delta, 67) / 1000;
+       last = now;
+       paint();
++      thunder(now);
+     }
+     frame = requestAnimationFrame(tick);
+   }
+@@ -409,16 +442,22 @@
+   function sync() {
+     const name = root.dataset.skin;
+     const make = effectsAllowed.matches && scenes.get(name);
++    const nextRain = `${root.dataset.rain || 'steady'}|${root.dataset.rainSpeed || 'steady'}`;
+     canvas.hidden = !make;
++    if (name !== 'tokyo' || root.dataset.thunder !== 'on' || still()) {
++      flash.classList.remove('is-on');
++      nextBolt = 0;
++    }
+     const nextWidth = make ? host.clientWidth : 0;
+     const nextHeight = make ? host.clientHeight : 0;
+     const visible = nextWidth > 0 && nextHeight > 0;
+     const scale = visible ? Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(3200000 / (nextWidth * nextHeight))) : 1;
+     const pixelWidth = visible ? Math.max(1, Math.round(nextWidth * scale)) : 1;
+     const pixelHeight = visible ? Math.max(1, Math.round(nextHeight * scale)) : 1;
+-    if (active !== name || width !== nextWidth || height !== nextHeight || canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
++    if (active !== name || rainBuild !== nextRain || width !== nextWidth || height !== nextHeight || canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+       if (active !== name) time = 0;
+       active = name;
++      rainBuild = nextRain;
+       width = nextWidth;
+       height = nextHeight;
+       canvas.width = pixelWidth;
+@@ -439,7 +478,7 @@
+     }
+   }
+ 
+-  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-skin', 'data-motion'] });
++  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-skin', 'data-motion', 'data-rain', 'data-rain-speed', 'data-thunder'] });
+   if (window.ResizeObserver) new ResizeObserver(sync).observe(host);
+   window.addEventListener('resize', sync, { passive: true });
+   document.addEventListener('visibilitychange', sync);
+--- a/handykit/web/index.html
++++ b/handykit/web/index.html
+@@ -518,6 +518,25 @@
+     </div>
+ 
+     <div class="card top-gap">
++      <div class="card-head"><div><h2>Rain &amp; thunder</h2><p class="hint">For Rainy Lofi Tokyo. The rain falls straight down. Density and speed are yours; thunder lights the edge of the window.</p></div></div>
++      <div class="look-grid">
++        <button class="look-card look-variant" type="button" data-rain-set="light" aria-pressed="false"><span class="look-card__name">Light</span><span class="look-card__note">A thin drizzle.</span></button>
++        <button class="look-card look-variant" type="button" data-rain-set="steady" aria-pressed="false"><span class="look-card__name">Steady</span><span class="look-card__note">The default rainfall.</span></button>
++        <button class="look-card look-variant" type="button" data-rain-set="heavy" aria-pressed="false"><span class="look-card__name">Heavy</span><span class="look-card__note">A downpour, still vertical.</span></button>
++      </div>
++      <div class="look-grid top-gap">
++        <button class="look-card look-variant" type="button" data-rain-speed-set="slow" aria-pressed="false"><span class="look-card__name">Slow</span><span class="look-card__note">Long, unhurried drops.</span></button>
++        <button class="look-card look-variant" type="button" data-rain-speed-set="steady" aria-pressed="false"><span class="look-card__name">Steady</span><span class="look-card__note">The default pace.</span></button>
++        <button class="look-card look-variant" type="button" data-rain-speed-set="fast" aria-pressed="false"><span class="look-card__name">Fast</span><span class="look-card__note">A quick, driving rain.</span></button>
++      </div>
++      <div class="look-grid look-grid--pair top-gap">
++        <button class="look-card look-variant" type="button" data-thunder-set="off" aria-pressed="false"><span class="look-card__name">No thunder</span><span class="look-card__note">Quiet window edges.</span></button>
++        <button class="look-card look-variant" type="button" data-thunder-set="on" aria-pressed="false"><span class="look-card__name">Thunder</span><span class="look-card__note">A soft double flash around the window.</span></button>
++      </div>
++      <p class="look-note">Thunder is on by default and never strobes. Calm motion, or your device's reduced-motion setting, turns the flash off.</p>
++    </div>
++
++    <div class="card top-gap">
+       <div class="card-head"><div><h2>Corners</h2><p class="hint">Change the shape of cards, buttons and fields without changing the room.</p></div></div>
+       <div class="corners-row">
+         <button class="corner-btn" type="button" data-corners-set="soft" aria-pressed="false">Soft</button>
+--- a/handykit/web/whs.css
++++ b/handykit/web/whs.css
+@@ -561,6 +561,7 @@
+ /* ------------------------------------------------------------------ look */
+ .look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+ .look-grid--studio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
++.look-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .look-card {
+   position: relative;
+   display: flex;
+@@ -618,6 +619,26 @@
+ .look-note { margin: 12px 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.55; }
+ .look-current { color: var(--muted); font-family: var(--cond); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+ 
++/* Tokyo thunder: a soft double strike that lights the four edges of the
++   window. Never a strobe, and never under calm or reduced motion. */
++.thunderflash { display: none; }
++[data-skin="tokyo"] .thunderflash {
++  display: block; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0;
++  background: radial-gradient(120% 82% at 50% -8%, rgba(210,234,255,.55), transparent 58%), radial-gradient(110% 70% at 50% 108%, rgba(146,190,255,.3), transparent 62%);
++  box-shadow: inset 0 0 0 2px rgba(206,232,255,.55), inset 0 0 72px 14px rgba(122,178,255,.42), 0 0 64px 5px rgba(128,188,255,.3);
++}
++.thunderflash.is-on { animation: thunderstrike 1400ms ease-out both; }
++@keyframes thunderstrike {
++  0% { opacity: 0; }
++  7% { opacity: 1; }
++  18% { opacity: .18; }
++  54% { opacity: .92; }
++  72% { opacity: .12; }
++  100% { opacity: 0; }
++}
++html[data-motion="calm"] .thunderflash { display: none; }
++@media (prefers-reduced-motion: reduce) { .thunderflash { display: none !important; } }
++
+ /* ---------------------------------------------------------------- mobile */
+ @media (max-width: 1120px) {
+   .page-head { align-items: flex-start; }
+--- a/README.md
++++ b/README.md
+@@ -90,6 +90,7 @@
+ 
+ - Six studio skins, three colourways each, plus the studio base.
+ - Each skin carries the same canvas weather as the studio site: rain for Rainy Lofi Tokyo, matrix rain for Hacker, drifting leaves and flowers for Meadow, falling water for Nature, and the street car for Street Racing.
++- **Rain controls** — for Rainy Lofi Tokyo, choose Light, Steady or Heavy rain and Slow, Steady or Fast drops. The rain falls straight down, with no slant. **Thunder** is on by default and lights the window edge with a soft double flash; calm motion or the device's reduced-motion setting turns it off.
+ - **Theme sound** uses the same six Opus loops as the live WainwrightsHandyStudios site: `theme-tokyo.opus`, `theme-hacker.opus`, `theme-nature.opus`, `theme-meadow.opus`, `theme-racing.opus` and `theme-citrus.opus`. One quiet loop follows the active signature room; the studio base stays silent. The switch is saved on this device and starts only after a click.
+ - The look is saved in this browser. It never changes your files.
+ 

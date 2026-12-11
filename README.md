@@ -34,6 +34,18 @@ Each launcher checks for Python first. Windows and macOS open the python.org dow
 
 The wizard opens on `127.0.0.1` in the browser. It uses the internet for the licence check. The app then checks the licence every 7 days.
 
+## Native desktop
+
+The current app opens in the system browser. The native desktop plan is in
+[`docs/NATIVE-DESKTOP.md`](docs/NATIVE-DESKTOP.md). The first shell is in
+[`desktop/`](desktop/README.md): it starts the same local server and shows the
+same interface in a native window through pywebview. The browser mode stays as
+a fallback for rescue sticks and support.
+
+The native release is not published yet. The plan covers the Linux `.deb`, the
+Windows installer, the signed macOS DMG, code signing, notarization, updates and
+the acceptance tests.
+
 ## What it does
 
 1. Detects this computer: operating system, processor, memory, Python version and free space. It writes a simple install guide for that operating system.
@@ -79,9 +91,9 @@ tick the box. The licence is also in the app under **License**.
 ### Key sale and refunds
 
 The key sale terms are on the studio website at `/field-kit`. In short: an unused
-key can be refunded within 14 days. If the software is faulty, the studio will
-repair it or refund the key. A key revoked for a chargeback or a breach is not
-refunded.
+key can be refunded within 3 days of delivery. If the software is faulty, the
+studio will repair it or refund the key. A key revoked for a chargeback or a
+breach is not refunded.
 
 ### Privacy
 

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Wainwright Field Kit
+GenericName=File toolkit
+Comment=Tidy folders, find duplicates, build archives and check this computer
+Exec=/opt/fieldkit/FieldKit
+Icon=fieldkit
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=files;duplicates;archive;toolkit;
+StartupWMClass=FieldKit

@@ -1,0 +1,80 @@
+name: Desktop builds
+
+# Builds the native shell on each operating system. PyInstaller is not a
+# cross-compiler, so Windows and Linux build on their own runners. The macOS
+# job is added in phase 3 with py2app, Developer ID signing and notarization.
+#
+# The app source is external to this repository. Set the repository variable
+# FIELDKIT_APP_ARCHIVE_URL to a release zip, or add the app source as app/.
+# The workflow uses app/ first, then the archive.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install webview libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0 libwebkit2gtk-4.1-0 python3-gi
+      - name: Find the app source
+        env:
+          APP_ARCHIVE_URL: ${{ vars.FIELDKIT_APP_ARCHIVE_URL }}
+        run: |
+          if [ -d app/handykit ]; then
+            echo "FIELDKIT_APP_ROOT=$PWD/app" >> "$GITHUB_ENV"
+          else
+            test -n "$APP_ARCHIVE_URL"
+            curl -L --fail -o setup.zip "$APP_ARCHIVE_URL"
+            python -c "import zipfile; zipfile.ZipFile('setup.zip').extractall('.build')"
+            echo "FIELDKIT_APP_ROOT=$PWD/.build/FieldKit-Setup/payload/FieldKit" >> "$GITHUB_ENV"
+          fi
+      - name: Build the Debian package
+        run: sh desktop/build_linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fieldkit-linux
+          path: dist/*.deb
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Find the app source
+        shell: pwsh
+        env:
+          APP_ARCHIVE_URL: ${{ vars.FIELDKIT_APP_ARCHIVE_URL }}
+        run: |
+          if (Test-Path app/handykit) {
+            "FIELDKIT_APP_ROOT=$PWD/app" | Out-File -FilePath $env:GITHUB_ENV -Append
+          } else {
+            if (-not $env:APP_ARCHIVE_URL) { throw "Set FIELDKIT_APP_ARCHIVE_URL or add app/" }
+            Invoke-WebRequest -Uri $env:APP_ARCHIVE_URL -OutFile setup.zip
+            python -c "import zipfile; zipfile.ZipFile('setup.zip').extractall('.build')"
+            "FIELDKIT_APP_ROOT=$PWD/.build/FieldKit-Setup/payload/FieldKit" | Out-File -FilePath $env:GITHUB_ENV -Append
+          }
+      - name: Install build dependencies
+        run: python -m pip install -r desktop/requirements.txt
+      - name: Build the native bundle
+        run: pyinstaller --clean --noconfirm --distpath dist/desktop --workpath .build/pyinstaller desktop/fieldkit.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fieldkit-windows
+          path: dist/desktop/FieldKit
+          if-no-files-found: error
