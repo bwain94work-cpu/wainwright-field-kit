@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>HandyKit Setup · WainwrightsHandyStudios</title>
+<title>Field Kit Setup · WainwrightsHandyStudios</title>
 <link rel="icon" href="/static/assets/img/badge.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/wizard.css">
 <script>window.__FK_SETUP_TOKEN__ = "__FK_SETUP_TOKEN_VALUE__";</script>
@@ -21,17 +21,17 @@
       </span>
     </div>
     <div class="mast__meta">
-      <span class="chip chip--offline">One online key check</span>
-      <span class="chip" id="setup-version">Setup 1.4.0</span>
+      <span class="chip chip--offline">Online key check</span>
+      <span class="chip" id="setup-version">Setup 1.5.0</span>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
-    <p class="kicker">HandyKit · Field Kit Setup</p>
+    <p class="kicker">Wainwright Field Kit · Setup</p>
     <h1>A clean install.<br><span class="accent">Nothing erased.</span></h1>
-    <p class="lede">Copy the full HandyKit toolkit to a flash drive or a folder. The wizard checks every file, never formats a drive, and never replaces an existing HandyKit folder. Your licence key is checked online once, then the app works offline.</p>
+    <p class="lede">Copy the full Field Kit toolkit to a flash drive or a folder. The wizard checks every file, never formats a drive, and never replaces an existing Field Kit folder. Your licence key is checked online once; after that the app checks every 7 days and keeps a 14-day offline grace.</p>
   </section>
 
   <div class="wizard">
@@ -46,7 +46,7 @@
       </ol>
       <div class="rail__note">
         <span class="rail__dot" aria-hidden="true"></span>
-        <p>The files copy offline. The key is checked online once, then the app works offline.</p>
+        <p>The files copy offline. The key is checked online during setup; the app then checks every 7 days.</p>
       </div>
     </aside>
 
@@ -56,7 +56,7 @@
       <section class="pane is-active" data-step="1" aria-labelledby="step1-title">
         <p class="kicker">01 · Welcome</p>
         <h2 id="step1-title">The kit, <span class="accent">ready to go.</span></h2>
-        <p class="pane__lede">This installer carries HandyKit itself. It can also carry Hiren's BootCD PE when the package was built with the rescue image. The copy is checked against a SHA-256 manifest.</p>
+        <p class="pane__lede">This installer carries Field Kit itself. It can also carry Hiren's BootCD PE when the package was built with the rescue image. The copy is checked against a SHA-256 manifest.</p>
         <ul class="checks">
           <li><strong>Organize</strong> files with search keys, filters and a safe preview.</li>
           <li><strong>Clean duplicates</strong> with quarantine and undo.</li>
@@ -64,7 +64,7 @@
           <li><strong>Rescue</strong> with Hiren's BootCD when the image is included.</li>
         </ul>
         <div class="facts">
-          <div><span class="facts__label">Setup</span><span class="facts__value" id="welcome-setup">1.4.0</span></div>
+          <div><span class="facts__label">Setup</span><span class="facts__value" id="welcome-setup">1.5.0</span></div>
           <div><span class="facts__label">App payload</span><span class="facts__value" id="welcome-app">checking…</span></div>
           <div><span class="facts__label">Payload size</span><span class="facts__value" id="welcome-size">checking…</span></div>
           <div><span class="facts__label">Rescue image</span><span class="facts__value" id="welcome-iso">checking…</span></div>
@@ -82,7 +82,7 @@
             <div><span class="facts__label">Free space here</span><span class="facts__value" id="sys-free">—</span></div>
           </div>
           <ol class="detect__guide" id="sys-guide"></ol>
-          <p class="hint">Run setup on the computer that will use HandyKit. The guide above is written for this operating system.</p>
+          <p class="hint">Run setup on the computer that will use Field Kit. The guide above is written for this operating system.</p>
         </div>
         <div class="actions">
           <button class="btn btn--brand" type="button" id="start-btn">Choose a target <span aria-hidden="true">→</span></button>
@@ -93,7 +93,7 @@
       <section class="pane" data-step="2" aria-labelledby="step2-title">
         <p class="kicker">02 · Target</p>
         <h2 id="step2-title">Where does it <span class="accent">live?</span></h2>
-        <p class="pane__lede">Pick a mounted drive, or type a folder path. The app is installed in a new <code>HandyKit</code> folder. If one already exists, the wizard uses a new versioned folder beside it.</p>
+        <p class="pane__lede">Pick a mounted drive, or type a folder path. The app is installed in a new <code>FieldKit</code> folder. If one already exists, the wizard uses a new versioned folder beside it. An older <code>HandyKit</code> folder is left alone.</p>
 
         <div class="targets" id="targets" aria-live="polite"></div>
 
@@ -121,7 +121,7 @@
         <div class="options">
           <label class="option">
             <input type="checkbox" checked disabled>
-            <span class="option__body"><strong>HandyKit application</strong><small>Python 3.9+ · local-only · about 20 MB with the bundled Ventoy tool</small></span>
+            <span class="option__body"><strong>Field Kit application</strong><small>Python 3.9+ · your files stay here · the app and its files</small></span>
             <span class="option__tag">Required</span>
           </label>
           <label class="option hidden" id="iso-option">
@@ -133,10 +133,14 @@
 
         <div class="licence-key">
           <label class="field">
-            <span>HandyKit licence key</span>
+            <span>Field Kit licence key</span>
             <input class="input" id="license-key" type="text" placeholder="HK-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" maxlength="32">
           </label>
-          <p class="hint" id="license-hint">One key, one computer · $19.99. The key is checked online during the install, then the app works offline. Need a key? wainwrightshandyman@gmail.com.</p>
+          <p class="hint" id="license-hint">One key, one computer · $19.99. The key is checked online during the install. After that the app checks every 7 days and keeps a 14-day offline grace. Need a key? wainwrightshandyman@gmail.com.</p>
+          <label class="agree">
+            <input type="checkbox" id="agree-licence">
+            <span>I agree to the <a href="/static/licence.html" target="_blank" rel="noopener">Wainwright Field Kit License</a>.</span>
+          </label>
         </div>
 
         <div class="install-preview" id="install-preview"></div>
@@ -148,7 +152,7 @@
 
         <div class="actions actions--split">
           <button class="btn btn--ghost" type="button" data-back="2">Back</button>
-          <button class="btn btn--brand" type="button" id="install-btn">Install HandyKit <span aria-hidden="true">→</span></button>
+          <button class="btn btn--brand" type="button" id="install-btn" disabled>Install Field Kit <span aria-hidden="true">→</span></button>
         </div>
       </section>
 
@@ -182,11 +186,11 @@
           <div><span class="facts__label">Time</span><span class="facts__value" id="done-time">—</span></div>
         </div>
         <div class="runbox">
-          <p class="runbox__label">Start HandyKit</p>
+          <p class="runbox__label">Start Field Kit</p>
           <code id="done-command">python3 handykit.py</code>
           <button class="btn btn--mini btn--ghost" type="button" id="copy-command">Copy</button>
         </div>
-        <p class="fine">The app creates its own <code>.handykit</code> data folder on first run. Python 3.9 or newer is needed. The setup did not change any other file.</p>
+        <p class="fine">Field Kit creates its own <code>.handykit</code> data folder on first run. Python 3.9 or newer is needed. The setup did not change any other file.</p>
         <div class="actions actions--split">
           <button class="btn btn--ghost" type="button" id="install-another">Install another copy</button>
           <a class="btn btn--brand" href="/" id="done-start">Open the app folder <span aria-hidden="true">→</span></a>
@@ -200,7 +204,7 @@
 <footer class="foot">
   <div class="wrap foot__inner">
     <span>WainwrightsHandyStudios · Field Kit Setup</span>
-    <span>Local files · one online key check · no formatting</span>
+    <span><a href="/static/licence.html" target="_blank" rel="noopener">Licence</a> · Local files · online key check · no formatting</span>
   </div>
 </footer>
 

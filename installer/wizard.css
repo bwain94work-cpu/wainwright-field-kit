@@ -1,4 +1,4 @@
-/* HandyKit Setup — WainwrightsHandyStudios “Paper & Glass” wizard. */
+/* Field Kit Setup — WainwrightsHandyStudios “Paper & Glass” wizard. */
 @font-face { font-family: "Archivo"; src: url("/static/assets/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("/static/assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Barlow Condensed"; src: url("/static/assets/fonts/barlow-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
@@ -205,3 +205,24 @@ h2 { margin: 0 0 10px; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 740; 
 .detect__guide p { margin: 1px 0 0; color: var(--body); font-size: .72rem; line-height: 1.5; }
 .detect > .hint { margin: 12px 0 0; }
 @media (max-width: 640px) { .detect__grid { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------- licence agreement */
+.agree { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; color: var(--body); font-size: .74rem; line-height: 1.5; }
+.agree input { margin-top: 2px; accent-color: var(--brand); }
+.agree a { color: var(--brand-2); }
+
+/* ---------------------------------------------------------------- licence page */
+.legal-page { max-width: 860px; padding: 34px 0 60px; }
+.legal { padding: clamp(20px, 3vw, 34px); border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--glass); box-shadow: var(--shadow); backdrop-filter: blur(20px); }
+.legal h1 { margin: 0 0 4px; font-size: clamp(1.9rem, 4vw, 2.8rem); }
+.legal h2 { margin: 26px 0 8px; font-size: 1.15rem; letter-spacing: -.02em; }
+.legal p, .legal li { color: var(--body); font-size: .84rem; line-height: 1.7; }
+.legal ul { margin: 8px 0 0; padding-left: 20px; }
+.legal li { margin: 4px 0; }
+.legal a { color: var(--brand-2); }
+.legal code { padding: 1px 5px; border: 1px solid var(--edge-soft); border-radius: 5px; background: var(--input); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; }
+.legal .meta { margin: 0 0 18px; color: var(--muted); font-family: var(--cond); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.legal .back { display: inline-flex; margin-top: 24px; padding: 8px 13px; border: 1px solid var(--edge); border-radius: var(--r-pill); color: var(--ink); background: var(--glass-3); font-size: .76rem; font-weight: 700; text-decoration: none; }
+.legal .back:hover { border-color: var(--brand); color: var(--brand); }
+.legal .notices { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--edge-soft); color: var(--muted); font-size: .72rem; }
+

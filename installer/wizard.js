@@ -31,6 +31,12 @@
     if (box) box.hidden = true;
   }
 
+  function updateInstallEnabled() {
+    const button = $("#install-btn");
+    const agree = $("#agree-licence");
+    if (button) button.disabled = !(agree && agree.checked);
+  }
+
   function showStep(number) {
     $$(".pane").forEach((pane) => pane.classList.toggle("is-active", Number(pane.dataset.step) === number));
     $$(".step").forEach((step) => {
@@ -58,7 +64,7 @@
     try {
       response = await fetch(path, options);
     } catch {
-      throw new Error("The local setup server stopped. Start handykit_setup.py again.");
+      throw new Error("The local setup server stopped. Start fieldkit_setup.py again.");
     }
     let data = null;
     try {
@@ -126,7 +132,7 @@
     }
     if (preview) {
       preview.innerHTML = info?.ok
-        ? `<strong>${esc(info.install_folder || "HandyKit")}</strong> will be created in <strong>${esc(info.target)}</strong>. ${esc(info.files || "")}${info.handykit_exists ? " Existing HandyKit folders are left alone." : ""}`
+        ? `<strong>${esc(info.install_folder || "FieldKit")}</strong> will be created in <strong>${esc(info.target)}</strong>. ${esc(info.files || "")}${info.fieldkit_exists ? " An existing FieldKit folder is left alone." : ""}${info.handykit_exists ? " An older HandyKit folder is left alone." : ""}`
         : "Choose a target to preview the install path.";
     }
     const next = $("#target-next");
@@ -166,6 +172,8 @@
     if (iso) iso.checked = false;
     const license = $("#license-key");
     if (license) license.value = "";
+    const agree = $("#agree-licence");
+    if (agree) agree.checked = false;
     const custom = $("#custom-target");
     if (custom) custom.value = "";
     const inspect = $("#inspect");
@@ -176,6 +184,7 @@
     if (log) log.innerHTML = "";
     const retry = $("#retry-install");
     if (retry) retry.hidden = true;
+    updateInstallEnabled();
     showStep(1);
   }
 
@@ -184,9 +193,13 @@
       showError("Choose a target that can take the install first.");
       return;
     }
+    if (!$("#agree-licence")?.checked) {
+      showError("Tick the licence box before you install Field Kit.");
+      return;
+    }
     const key = normaliseKey(state.licenseKey || $("#license-key")?.value || "");
     if (!key) {
-      showError("Enter a valid HandyKit licence key: HK-XXXX-XXXX-XXXX-XXXX-XXXX.");
+      showError("Enter a valid Field Kit licence key: HK-XXXX-XXXX-XXXX-XXXX-XXXX.");
       $("#license-key")?.focus();
       return;
     }
@@ -207,7 +220,7 @@
       pollJob(response.job_id);
     } catch (error) {
       showError(error.message);
-      if (button) button.disabled = false;
+      updateInstallEnabled();
     }
   }
 
@@ -250,8 +263,7 @@
           clearInterval(state.polling);
           showError(job.error || "The install failed.");
           $("#progress-message").textContent = "The install failed. No partial folder was kept.";
-          const button = $("#install-btn");
-          if (button) button.disabled = false;
+          updateInstallEnabled();
           const retry = $("#retry-install");
           if (retry) retry.hidden = false;
         }
@@ -303,6 +315,7 @@
     $("#license-key").addEventListener("input", (event) => {
       state.licenseKey = event.target.value;
     });
+    $("#agree-licence").addEventListener("change", updateInstallEnabled);
     $("#install-btn").addEventListener("click", startInstall);
     $("#retry-install").addEventListener("click", () => {
       clearError();
@@ -348,6 +361,7 @@
         $("#start-btn").disabled = true;
       }
       renderTargets();
+      updateInstallEnabled();
       showStep(1);
     } catch (error) {
       showError(error.message);

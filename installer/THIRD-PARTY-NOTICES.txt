@@ -1,0 +1,30 @@
+WAINWRIGHT FIELD KIT — THIRD-PARTY NOTICES
+Version 1.5.0 · 11 December 2026
+
+Field Kit includes the following third-party parts. They are licensed under their own terms, not the Wainwright Field Kit License.
+
+1. Archivo
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Licensed under the SIL Open Font License, Version 1.1. The full licence is in OFL.txt.
+
+2. Inter
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Licensed under the SIL Open Font License, Version 1.1. The full licence is in OFL.txt.
+
+3. Barlow
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Licensed under the SIL Open Font License, Version 1.1. The full licence is in OFL.txt.
+
+4. Python
+Python is not bundled with Field Kit. Field Kit requires Python 3.9 or newer, which you install separately. Python is licensed under the Python Software Foundation License.
+
+5. Hiren's BootCD PE
+Hiren's BootCD PE is not bundled with Field Kit. Field Kit can download the official ISO from hirensbootcd.org and verify its SHA-256. Hiren's BootCD PE is a separate product with its own terms. Field Kit does not grant any right to it.
+
+6. Ventoy
+Ventoy is not bundled with Field Kit. If you use Ventoy, it is licensed under GPLv3 or later. Its source and licence are at ventoy.net.
+
+7. Windows PE and Microsoft tools
+Not distributed with Field Kit.
+
+Field Kit itself is Copyright © 2026 Bryan Wainwright, trading as WainwrightsHandyStudios. All rights reserved.

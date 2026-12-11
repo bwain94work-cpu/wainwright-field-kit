@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""HandyKit Setup 1.4 — portable installer with one online licence check.
+"""Field Kit Setup 1.5 — portable installer with an online licence check.
 
 Run this file from the setup folder:
-  python3 handykit_setup.py
+  python3 fieldkit_setup.py
   sh START-LINUX.sh
-  python3 handykit_setup.py --cli --target /path/to/drive --yes
+  python3 fieldkit_setup.py --cli --target /path/to/drive --yes
 
-It copies the bundled HandyKit payload to a target folder or mounted drive.
-It never formats, erases, or overwrites an existing HandyKit folder. All app
-files are checked against payload/manifest.json after copying. The HandyKit
-licence key is checked online once, after the copy, and is bound to this
-computer; the installed app then works offline.
+It copies the bundled Field Kit payload to a target folder or mounted drive.
+It never formats, erases, or overwrites an existing FieldKit folder. All app
+files are checked against payload/manifest.json after copying. The Field Kit
+licence key is checked online after the copy and is bound to this computer;
+the installed app then checks the licence every 7 days and keeps a 14-day
+offline grace.
 
 Python 3.9+ standard library only.
 """
@@ -38,11 +39,11 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SETUP_VERSION_FALLBACK = "1.4.0"
+SETUP_VERSION_FALLBACK = "1.5.0"
 BASE = Path(__file__).resolve().parent
 WEB = BASE / "installer"
 PAYLOAD_DIR = BASE / "payload"
-APP_PAYLOAD = PAYLOAD_DIR / "HandyKit"
+APP_PAYLOAD = PAYLOAD_DIR / "FieldKit"
 MANIFEST_PATH = PAYLOAD_DIR / "manifest.json"
 DEFAULT_PORT = 8794
 TOKEN_HEADER = "X-FK-Setup-Token"
@@ -203,20 +204,20 @@ def install_guide(family: str) -> list[dict]:
     if family == "windows":
         return [
             {"title": "Install Python 3.9 or newer", "text": "If this PC does not have Python, open python.org/downloads/windows, run the installer and tick Add python.exe to PATH."},
-            {"title": "Open the HandyKit folder", "text": "Open the new HandyKit folder in File Explorer."},
+            {"title": "Open the FieldKit folder", "text": "Open the new FieldKit folder in File Explorer."},
             {"title": "Start the kit", "text": "Double-click START-WINDOWS.bat. Keep the black terminal window open."},
             {"title": "Use the browser page", "text": "The page opens at 127.0.0.1. Choose Organizer, Duplicates or Archiver."},
         ]
     if family == "macos":
         return [
             {"title": "Install Python 3.9 or newer", "text": "If Python 3 is missing, open python.org/downloads/macos and run the installer."},
-            {"title": "Open the HandyKit folder", "text": "Open the new HandyKit folder in Finder."},
+            {"title": "Open the FieldKit folder", "text": "Open the new FieldKit folder in Finder."},
             {"title": "Start the kit", "text": "Double-click START-MAC.command. If macOS blocks it, right-click and choose Open. If nothing opens, run: sh START-MAC.command in Terminal."},
             {"title": "Use the browser page", "text": "Terminal stays open and the page opens at 127.0.0.1."},
         ]
     return [
         {"title": "Check Python 3.9 or newer", "text": "Most Linux systems have python3. If not, install it with your package manager."},
-        {"title": "Open the HandyKit folder", "text": "Open the new HandyKit folder in your file manager."},
+        {"title": "Open the FieldKit folder", "text": "Open the new FieldKit folder in your file manager."},
         {"title": "Start the kit", "text": "Run: sh run_handykit.sh (or python3 handykit.py) in a terminal."},
         {"title": "Use the browser page", "text": "The page opens at 127.0.0.1. Keep the terminal open."},
     ]
@@ -250,21 +251,21 @@ def detect_system() -> dict:
 def _start_steps(family: str) -> str:
     if family == "windows":
         return (
-            "  1. Open the HandyKit folder in File Explorer.\n"
+            "  1. Open the FieldKit folder in File Explorer.\n"
             "  2. Double-click START-WINDOWS.bat.\n"
             "  3. Keep the terminal window open while you work.\n"
             "  (Command line: py -3 handykit.py)\n"
         )
     if family == "macos":
         return (
-            "  1. Open the HandyKit folder in Finder.\n"
+            "  1. Open the FieldKit folder in Finder.\n"
             "  2. Double-click START-MAC.command. If macOS blocks it, right-click and choose Open.\n"
             "     If nothing opens, run: sh START-MAC.command in Terminal.\n"
             "  3. Keep Terminal open while you work.\n"
             "  (Command line: python3 handykit.py)\n"
         )
     return (
-        "  1. Open a terminal in the HandyKit folder.\n"
+        "  1. Open a terminal in the FieldKit folder.\n"
         "  2. Run: sh run_handykit.sh\n"
         "  3. Keep the terminal open while you work.\n"
         f"  (Command line: python3 handykit.py)\n"
@@ -455,19 +456,19 @@ class Payload:
     def __init__(self, root: Path = BASE) -> None:
         self.root = root
         self.payload_dir = root / "payload"
-        self.app_root = self.payload_dir / "HandyKit"
+        self.app_root = self.payload_dir / "FieldKit"
         self.manifest_path = self.payload_dir / "manifest.json"
         if not self.manifest_path.is_file():
             raise SetupError(
                 "The installer payload is missing. Run build_setup.py first:\n"
-                "  python3 build_setup.py --source \"/path/to/HandyKit\""
+                "  python3 build_setup.py --source \"/path/to/FieldKit\""
             )
         try:
             data = json.loads(self.manifest_path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             raise SetupError(f"Cannot read payload/manifest.json: {exc}") from exc
         if not isinstance(data, dict) or not isinstance(data.get("files"), list):
-            raise SetupError("payload/manifest.json is not a valid HandyKit manifest.")
+            raise SetupError("payload/manifest.json is not a valid Field Kit manifest.")
         self.manifest = data
         self.version = str(data.get("version") or SETUP_VERSION_FALLBACK)
         self.app_version = str(data.get("app_version") or "unknown")
@@ -511,17 +512,17 @@ class Payload:
         return [item for item in self.files if _is_iso(item)]
 
     def install_dir_for(self, target: Path) -> Path:
-        base = target / "HandyKit"
+        base = target / "FieldKit"
         if not os.path.lexists(base):
             return base
-        candidate = target / f"HandyKit-{self.version}"
+        candidate = target / f"FieldKit-{self.version}"
         if not os.path.lexists(candidate):
             return candidate
         for index in range(2, 1000):
-            candidate = target / f"HandyKit-{self.version}-{index}"
+            candidate = target / f"FieldKit-{self.version}-{index}"
             if not os.path.lexists(candidate):
                 return candidate
-        raise SetupError("Cannot find a free HandyKit folder name in the target.")
+        raise SetupError("Cannot find a free FieldKit folder name in the target.")
 
     def inspect_target(self, raw_path: str, include_iso: bool = False) -> dict:
         raw = str(raw_path or "").strip()
@@ -576,11 +577,17 @@ class Payload:
             existing = []
         existing_count = len(existing)
         existing_names = existing[:12]
+        fieldkit_exists = (target / "FieldKit").exists()
         handykit_exists = (target / "HandyKit").exists()
+        if fieldkit_exists:
+            warnings.append(
+                "A FieldKit folder already exists here. This install will use a new folder, "
+                f"{install_path.name}, and will not overwrite the existing one."
+            )
         if handykit_exists:
             warnings.append(
-                "A HandyKit folder already exists here. This install will use a new folder, "
-                f"{install_path.name}, and will not overwrite the existing one."
+                "An older HandyKit folder is here. It is left unchanged; this install uses "
+                f"{install_path.name}."
             )
         if existing_count > 12:
             warnings.append(f"The target has {existing_count} entries; only the first 12 are shown.")
@@ -602,6 +609,7 @@ class Payload:
             "has_iso": self.has_iso,
             "existing": existing_names,
             "existing_count": existing_count,
+            "fieldkit_exists": fieldkit_exists,
             "handykit_exists": handykit_exists,
             "warnings": warnings,
             "errors": errors,
@@ -633,7 +641,7 @@ class Payload:
         key = normalize_license_key(license_key)
         if not key:
             raise SetupError(
-                "A HandyKit licence key is required. Enter the key as HK-XXXX-XXXX-XXXX-XXXX-XXXX."
+                "A Field Kit licence key is required. Enter the key as HK-XXXX-XXXX-XXXX-XXXX-XXXX."
             )
         status = self.status()
         if not status["ready"]:
@@ -645,7 +653,7 @@ class Payload:
         final = Path(info["install_path"])
         if os.path.lexists(final):
             raise SetupError(f"The install folder already exists: {final}")
-        stage = target / f".handykit-setup-{secrets.token_hex(6)}"
+        stage = target / f".fieldkit-setup-{secrets.token_hex(6)}"
         if os.path.lexists(stage):
             raise SetupError("Could not reserve a staging folder. Try again.")
         stage.mkdir(parents=False, exist_ok=False)
@@ -685,18 +693,23 @@ class Payload:
             system = detect_system()
             install_command = f'python3 "{app_launcher}"'
             start_note = (
-                f"HandyKit {self.version}\n"
+                f"Field Kit {self.version}\n"
                 f"App version: {self.app_version}\n"
                 f"Installed: {datetime.now(timezone.utc).isoformat(timespec='seconds')}\n"
                 f"Target: {target}\n"
                 f"Setup computer: {system['os']} · {system['cpu']} · {system['memory_human']} RAM · {system['python']}\n\n"
-                f"Start HandyKit on this computer ({system['os']}):\n"
+                f"Start Field Kit on this computer ({system['os']}):\n"
                 + _start_steps(system["family"])
-                + "\nThe computer that runs HandyKit needs Python 3.9 or newer.\n"
+                + "\nThe computer that runs Field Kit needs Python 3.9 or newer.\n"
                 "If Python is missing, install it from https://www.python.org/downloads/\n"
                 "and tick 'Add python.exe to PATH' on Windows.\n\n"
                 f"Licence: {mask_key(key)} is bound to this computer.\n"
-                "The app is local-only. Its data folder (.handykit) is created on first run.\n"
+                "The key is checked online at activation and every 7 days. The app keeps\n"
+                "working for 14 days without a check; after that, connect once.\n"
+                "To move Field Kit to another computer, run: python3 handykit.py --deactivate\n"
+                "on this computer first, then activate the key on the new computer.\n"
+                "Your files and settings stay on this computer. The only network use is the licence check.\n"
+                "Its data folder (.handykit) is created on first run.\n"
                 + ("Hiren's BootCD PE is included in HirensBootCD/.\n" if iso_included else "Hiren's BootCD PE is not included in this light package.\n")
             )
             (stage / "START-HERE.txt").write_text(start_note, encoding="utf-8")
@@ -860,7 +873,7 @@ class ServerState:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "HandyKitSetup/1.3"
+    server_version = "FieldKitSetup/1.5"
     protocol_version = "HTTP/1.1"
     server: "SetupHTTPServer"
 
@@ -1031,7 +1044,7 @@ class Handler(BaseHTTPRequestHandler):
             if not license_key:
                 self._json(400, {
                     "ok": False,
-                    "error": "Enter a valid HandyKit licence key: HK-XXXX-XXXX-XXXX-XXXX-XXXX.",
+                    "error": "Enter a valid Field Kit licence key: HK-XXXX-XXXX-XXXX-XXXX-XXXX.",
                 })
                 return
             license_server = str(body.get("license_server", "") or "").strip()
@@ -1111,8 +1124,8 @@ def create_server(payload: Payload, token: str, port: int = DEFAULT_PORT) -> Set
 def print_banner(payload: Payload) -> None:
     print("")
     print("  WAINWRIGHTSHANDYSTUDIOS · FIELD KIT SETUP")
-    print(f"  HandyKit Setup {payload.version}  ·  app payload {payload.app_version}")
-    print("  Local copy · one online licence check · no formatting")
+    print(f"  Field Kit Setup {payload.version}  ·  app payload {payload.app_version}")
+    print("  Local copy · online licence check · no formatting")
     print("")
 
 
@@ -1193,13 +1206,14 @@ def cli_main(payload: Payload, args: argparse.Namespace) -> int:
         key = normalize_license_key(answer)
     if not key:
         print(
-            "\nA valid HandyKit licence key is required. The key is checked online once "
-            "during the install, then the app works offline."
+            "\nA valid Field Kit licence key is required. The key is checked online "
+            "during the install. The app then checks it every 7 days and keeps a "
+            "14-day offline grace."
         )
         return 2
 
     if not args.yes:
-        answer = input(f"\nType INSTALL to copy HandyKit into {info['install_path']}: ").strip()
+        answer = input(f"\nType INSTALL to copy Field Kit into {info['install_path']}: ").strip()
         if answer != "INSTALL":
             print("Cancelled. Nothing was changed.")
             return 1
@@ -1249,10 +1263,10 @@ def web_main(payload: Payload, args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="HandyKit portable offline setup")
+    parser = argparse.ArgumentParser(description="Field Kit portable setup")
     parser.add_argument("--cli", action="store_true", help="Use the terminal wizard instead of the web wizard")
     parser.add_argument("--target", help="CLI target folder or drive")
-    parser.add_argument("--license-key", help="HandyKit licence key (HK-XXXX-XXXX-XXXX-XXXX-XXXX)")
+    parser.add_argument("--license-key", help="Field Kit licence key (HK-XXXX-XXXX-XXXX-XXXX-XXXX)")
     parser.add_argument("--with-iso", action="store_true", help="Include Hiren's ISO when the payload has it")
     parser.add_argument("--yes", action="store_true", help="CLI: skip prompts (use with --target)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
@@ -1266,7 +1280,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Setup cannot start: {exc}", file=sys.stderr)
         return 1
     if args.version:
-        print(f"HandyKit Setup {payload.version}; app payload {payload.app_version}")
+        print(f"Field Kit Setup {payload.version}; app payload {payload.app_version}")
         return 0
     if args.cli:
         return cli_main(payload, args)

@@ -1,4 +1,4 @@
-"""Tests for the HandyKit Setup payload and installer."""
+"""Tests for the Field Kit Setup payload and installer."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from unittest import mock
 BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
-import handykit_setup as setup  # noqa: E402
+import fieldkit_setup as setup  # noqa: E402
 
 KEY = "HK-ABCD-EFGH-JKMN-PQRS-TUVW"
 
@@ -53,7 +53,7 @@ class ManifestTests(unittest.TestCase):
 
 class GuideTests(unittest.TestCase):
     def test_each_os_gets_matching_steps(self):
-        from handykit_setup import install_guide
+        from fieldkit_setup import install_guide
 
         windows = " ".join(step["text"] for step in install_guide("windows"))
         macos = " ".join(step["text"] for step in install_guide("macos"))
@@ -73,7 +73,7 @@ class InstallTests(unittest.TestCase):
             with mock.patch.object(setup, "activate_install", side_effect=fake_activation):
                 result = payload.install(tmp, license_key=KEY)
             final = Path(result["install_path"])
-            self.assertEqual(final.name, "HandyKit")
+            self.assertEqual(final.name, "FieldKit")
             self.assertEqual(result["files"], expected)
             self.assertTrue((final / "installed.json").is_file())
             self.assertTrue((final / "START-HERE.txt").is_file())
@@ -94,7 +94,7 @@ class InstallTests(unittest.TestCase):
                 marker = first / "KEEP.txt"
                 marker.write_text("keep me", encoding="utf-8")
                 second = Path(payload.install(tmp, license_key=KEY)["install_path"])
-            self.assertEqual(second.name, f"HandyKit-{payload.version}")
+            self.assertEqual(second.name, f"FieldKit-{payload.version}")
             self.assertTrue(marker.is_file())
 
 
@@ -110,7 +110,7 @@ class LicenseGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(setup.SetupError):
                 payload.install(tmp)
-            self.assertFalse((Path(tmp) / "HandyKit").exists())
+            self.assertFalse((Path(tmp) / "FieldKit").exists())
 
     def test_failed_activation_removes_the_new_install(self):
         payload = setup.Payload()
@@ -120,7 +120,7 @@ class LicenseGateTests(unittest.TestCase):
             ):
                 with self.assertRaises(setup.SetupError):
                     payload.install(tmp, license_key=KEY)
-            self.assertFalse((Path(tmp) / "HandyKit").exists())
+            self.assertFalse((Path(tmp) / "FieldKit").exists())
 
 
 if __name__ == "__main__":

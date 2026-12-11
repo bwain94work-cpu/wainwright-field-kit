@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build the portable HandyKit setup package.
+"""Build the portable Field Kit setup package.
 
-Copies an app source tree into payload/HandyKit, writes payload/manifest.json,
+Copies an app source tree into payload/FieldKit, writes payload/manifest.json,
 and creates a light zip. With --with-iso it also includes HirensBootCD and
 builds the full zip. The setup code itself is not changed.
 
 Usage:
-  python3 build_setup.py --source "/path/to/HandyKit"
-  python3 build_setup.py --source "/path/to/HandyKit" --with-iso
+  python3 build_setup.py --source "/path/to/FieldKit"
+  python3 build_setup.py --source "/path/to/FieldKit" --with-iso
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_VERSION = "1.4.0"
+DEFAULT_VERSION = "1.5.0"
 DEFAULT_SOURCE = Path("/media/daddy/New Volume/Freebuff Projects/HandyKit")
 
 # Runtime data and build residue must never travel with the installer.
@@ -43,7 +43,7 @@ IGNORE_SUFFIXES = {".pyc", ".pyo", ".swp", ".tmp"}
 
 # Screenshots of the app are for the README and the studio site. They are not
 # runtime files, so the payload leaves them out.
-ROOT_SKIP = {"handykit-look.png", "handykit-preview.png", "phone-remote-qr.png"}
+ROOT_SKIP = {"handykit-look.png", "handykit-preview.png", "fieldkit-look.png", "fieldkit-preview.png", "phone-remote-qr.png"}
 
 
 def sha256_file(path: Path, chunk: int = 1024 * 1024) -> str:
@@ -101,13 +101,13 @@ def build_payload(source: Path, with_iso: bool) -> dict:
     global source_root
     source_root = source
     payload = HERE / "payload"
-    app_dest = payload / "HandyKit"
+    app_dest = payload / "FieldKit"
     if payload.exists():
         shutil.rmtree(payload)
     payload.mkdir(parents=True)
 
     if not (source / "handykit.py").is_file() or not (source / "handykit").is_dir():
-        raise SystemExit(f"Not a HandyKit source tree: {source}")
+        raise SystemExit(f"Not a Field Kit source tree: {source}")
 
     ignore = ignore_factory(with_iso)
     shutil.copytree(
@@ -171,12 +171,12 @@ def build_zip(full: bool) -> tuple[Path, str]:
     dist = HERE / "dist"
     dist.mkdir(exist_ok=True)
     suffix = "Full-" if full else ""
-    name = f"HandyKit-Setup-{suffix}{build_version}.zip"
+    name = f"FieldKit-Setup-{suffix}{build_version}.zip"
     target = dist / name
-    base = "HandyKit-Setup"
+    base = "FieldKit-Setup"
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for entry in (
-            "handykit_setup.py",
+            "fieldkit_setup.py",
             "build_setup.py",
             "START-LINUX.sh",
             "START-WINDOWS.bat",
@@ -198,7 +198,7 @@ def build_zip(full: bool) -> tuple[Path, str]:
 
 def main() -> int:
     global build_version
-    parser = argparse.ArgumentParser(description="Build the HandyKit portable setup package")
+    parser = argparse.ArgumentParser(description="Build the Field Kit portable setup package")
     parser.add_argument("--source", default=str(DEFAULT_SOURCE))
     parser.add_argument("--version", default=DEFAULT_VERSION)
     parser.add_argument("--with-iso", action="store_true", help="Include HirensBootCD and build the full zip")
