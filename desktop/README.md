@@ -48,6 +48,14 @@ sudo apt install ./dist/fieldkit_<version>_<arch>.deb
 The package installs to `/opt/fieldkit`, adds `/usr/bin/fieldkit` and a desktop
 entry. It does not start the app during install.
 
+On this machine, `pkexec` is not setuid root, so the system install is blocked.
+The 1.5.0 build is installed user-local at `~/.local/opt/fieldkit` instead, with
+`~/.local/bin/fieldkit` and a menu entry in `~/.local/share/applications`.
+
+Do not use `gnome-screenshot -w` to capture the window on Cinnamon 6.6.9. It
+crashed Cinnamon in `grab_window_screenshot` during the first check; the app
+itself stayed up. Use a different capture path for release screenshots.
+
 ## Build Windows and macOS
 
 PyInstaller is not a cross-compiler. Build on each system:

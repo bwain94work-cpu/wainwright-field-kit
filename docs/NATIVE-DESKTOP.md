@@ -214,6 +214,13 @@ offer a writable data folder.
 - AppImage is phase 4. It must bundle WebKitGTK or QtWebEngine, which makes it
   much larger. The `.deb` is the first Linux deliverable.
 
+Current machine note (11 December 2026): `pkexec` is not setuid root here, so
+`apt-get` could not install the `.deb` system-wide. The 1.5.0 build was installed
+for the user at `~/.local/opt/fieldkit`, with a menu entry and
+`~/.local/bin/fieldkit`. The `.deb` itself was extracted to a read-only tree and
+its packaged binary passed the smoke test. Fix `pkexec` or use a root shell
+before claiming a system-wide install.
+
 ## 7. Signing and trust
 
 ### Windows
@@ -353,6 +360,11 @@ Acceptance:
 - No browser tab opens in native mode.
 
 ### Phase 2 — Linux install
+
+Verified on 11 December 2026: the user-local install opens a native window,
+loads the full interface and serves HTTP 200. A `gnome-screenshot -w` capture
+crashed Cinnamon 6.6.9 in `grab_window_screenshot`; the app did not crash. Do not
+use that capture path on Cinnamon for release screenshots.
 
 Deliverables:
 
